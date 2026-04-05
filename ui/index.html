@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glean SAP P2P - MCP Server</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sap-shell: #354A5F;
+  --sap-shell-dark: #2C3E50;
+  --sap-blue: #0A6ED1;
+  --sap-blue-hover: #0854A0;
+  --sap-blue-light: #EBF5FE;
+  --sap-green: #107E3E;
+  --sap-green-light: #F1FDF6;
+  --sap-orange: #E9730C;
+  --sap-orange-light: #FEF7F1;
+  --sap-red: #BB0000;
+  --sap-red-light: #FCEAEA;
+  --sap-purple: #6C32A9;
+  --sap-purple-light: #F5EFFC;
+  --sap-bg: #F7F7F7;
+  --sap-card: #FFFFFF;
+  --sap-border: #E5E5E5;
+  --sap-text: #32363A;
+  --sap-text-secondary: #6A6D70;
+  --sap-text-placeholder: #A9ACAF;
+  --sap-shadow-sm: 0 1px 4px rgba(0,0,0,0.08);
+  --sap-shadow-md: 0 2px 12px rgba(0,0,0,0.1);
+  --sap-shadow-lg: 0 4px 24px rgba(0,0,0,0.12);
+  --sap-radius: 8px;
+  --sap-radius-lg: 12px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+  background: var(--sap-bg);
+  color: var(--sap-text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ─── Shell Bar ─── */
+.shell-bar {
+  background: var(--sap-shell);
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.shell-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shell-logo-icon {
+  width: 28px;
+  height: 28px;
+  background: var(--sap-blue);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shell-logo-icon svg { width: 18px; height: 18px; }
+
+.shell-title {
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.shell-subtitle {
+  color: rgba(255,255,255,0.55);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.shell-spacer { flex: 1; }
+
+.shell-badge {
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.8);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 10px;
+  letter-spacing: 0.3px;
+}
+
+.shell-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255,255,255,0.7);
+  font-size: 12px;
+}
+
+.shell-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #61D836;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ─── Main Layout ─── */
+.main-layout {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ─── Side Panel ─── */
+.side-panel {
+  width: 280px;
+  background: var(--sap-card);
+  border-right: 1px solid var(--sap-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.side-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--sap-border);
+}
+
+.side-header h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sap-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.tool-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.tool-card {
+  padding: 12px;
+  border-radius: var(--sap-radius);
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 4px;
+  border: 1px solid transparent;
+}
+
+.tool-card:hover {
+  background: var(--sap-blue-light);
+  border-color: rgba(10,110,209,0.15);
+}
+
+.tool-card.active {
+  background: var(--sap-blue-light);
+  border-color: var(--sap-blue);
+}
+
+.tool-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.tool-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tool-icon svg { width: 18px; height: 18px; }
+
+.tool-icon.create { background: var(--sap-green-light); color: var(--sap-green); }
+.tool-icon.status { background: var(--sap-blue-light); color: var(--sap-blue); }
+.tool-icon.invoice { background: var(--sap-orange-light); color: var(--sap-orange); }
+.tool-icon.risk { background: var(--sap-red-light); color: var(--sap-red); }
+
+.tool-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sap-text);
+}
+
+.tool-desc {
+  font-size: 11.5px;
+  color: var(--sap-text-secondary);
+  line-height: 1.5;
+}
+
+/* ─── Stats Strip ─── */
+.stats-strip {
+  border-top: 1px solid var(--sap-border);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--sap-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.stat-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.stat-value.green { color: var(--sap-green); }
+.stat-value.orange { color: var(--sap-orange); }
+.stat-value.red { color: var(--sap-red); }
+
+/* ─── Chat Area ─── */
+.chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.message {
+  max-width: 720px;
+  animation: msgIn 0.25s ease-out;
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message.user {
+  align-self: flex-end;
+}
+
+.message.system {
+  align-self: flex-start;
+  width: 100%;
+  max-width: 720px;
+}
+
+.msg-bubble {
+  padding: 12px 16px;
+  border-radius: var(--sap-radius-lg);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.user .msg-bubble {
+  background: var(--sap-blue);
+  color: #FFFFFF;
+  border-bottom-right-radius: 4px;
+}
+
+.system .msg-bubble {
+  background: var(--sap-card);
+  border: 1px solid var(--sap-border);
+  box-shadow: var(--sap-shadow-sm);
+  border-bottom-left-radius: 4px;
+}
+
+.msg-label {
+  font-size: 11px;
+  color: var(--sap-text-secondary);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.user .msg-label { text-align: right; color: rgba(10,110,209,0.6); }
+
+/* ─── Result Cards ─── */
+.result-card {
+  background: var(--sap-card);
+  border: 1px solid var(--sap-border);
+  border-radius: var(--sap-radius-lg);
+  box-shadow: var(--sap-shadow-sm);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.result-header {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--sap-border);
+  background: #FAFAFA;
+}
+
+.result-header-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.result-header h4 {
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.result-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.badge-green { background: var(--sap-green-light); color: var(--sap-green); }
+.badge-orange { background: var(--sap-orange-light); color: var(--sap-orange); }
+.badge-red { background: var(--sap-red-light); color: var(--sap-red); }
+.badge-blue { background: var(--sap-blue-light); color: var(--sap-blue); }
+.badge-purple { background: var(--sap-purple-light); color: var(--sap-purple); }
+
+.result-body { padding: 14px 16px; }
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.result-field label {
+  display: block;
+  font-size: 11px;
+  color: var(--sap-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 3px;
+}
+
+.result-field span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.result-field span.mono {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* ─── Table in results ─── */
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-top: 8px;
+}
+
+.result-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sap-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--sap-border);
+}
+
+.result-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--sap-border);
+  vertical-align: top;
+}
+
+.result-table tr:last-child td { border-bottom: none; }
+
+.result-table .mono {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+
+/* ─── Progress bar ─── */
+.progress-bar {
+  height: 6px;
+  background: #EAEAEA;
+  border-radius: 3px;
+  overflow: hidden;
+  min-width: 60px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s ease-out;
+}
+
+.progress-fill.green { background: var(--sap-green); }
+.progress-fill.orange { background: var(--sap-orange); }
+.progress-fill.red { background: var(--sap-red); }
+
+/* ─── Recommendation box ─── */
+.recommendation {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  border-left: 3px solid;
+}
+
+.recommendation.approve { background: var(--sap-green-light); border-color: var(--sap-green); }
+.recommendation.review { background: var(--sap-orange-light); border-color: var(--sap-orange); }
+.recommendation.block { background: var(--sap-red-light); border-color: var(--sap-red); }
+.recommendation.hold { background: var(--sap-orange-light); border-color: var(--sap-orange); }
+
+.recommendation strong {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 2px;
+}
+
+/* ─── Risk narrative ─── */
+.risk-narrative {
+  margin-top: 10px;
+  padding: 14px;
+  background: #FAFAFA;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--sap-text);
+}
+
+.risk-recommendations {
+  margin-top: 10px;
+}
+
+.risk-rec-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 6px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.risk-rec-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sap-blue-light);
+  color: var(--sap-blue);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ─── Loading ─── */
+.loading-dots {
+  display: flex;
+  gap: 4px;
+  padding: 12px 16px;
+}
+
+.loading-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sap-text-placeholder);
+  animation: dotBounce 1.2s infinite;
+}
+
+.loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes dotBounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* ─── Input Bar ─── */
+.chat-input-bar {
+  padding: 12px 24px 16px;
+  background: var(--sap-card);
+  border-top: 1px solid var(--sap-border);
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--sap-bg);
+  border: 1px solid var(--sap-border);
+  border-radius: var(--sap-radius-lg);
+  padding: 6px 6px 6px 16px;
+  transition: border-color 0.15s;
+}
+
+.input-wrapper:focus-within {
+  border-color: var(--sap-blue);
+  box-shadow: 0 0 0 2px rgba(10,110,209,0.1);
+}
+
+.chat-input {
+  flex: 1;
+  border: none;
+  background: none;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  color: var(--sap-text);
+  outline: none;
+  padding: 8px 0;
+}
+
+.chat-input::placeholder { color: var(--sap-text-placeholder); }
+
+.send-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: var(--sap-blue);
+  color: #FFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.send-btn:hover { background: var(--sap-blue-hover); }
+.send-btn:disabled { background: #C4C4C4; cursor: not-allowed; }
+.send-btn svg { width: 18px; height: 18px; }
+
+/* ─── Quick Actions ─── */
+.quick-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.quick-btn {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--sap-border);
+  border-radius: 16px;
+  background: var(--sap-card);
+  color: var(--sap-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.quick-btn:hover {
+  border-color: var(--sap-blue);
+  color: var(--sap-blue);
+  background: var(--sap-blue-light);
+}
+
+/* ─── Welcome ─── */
+.welcome-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  text-align: center;
+  flex: 1;
+}
+
+.welcome-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--sap-blue-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.welcome-icon svg { width: 28px; height: 28px; color: var(--sap-blue); }
+
+.welcome-container h2 {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 8px;
+  color: var(--sap-text);
+}
+
+.welcome-container p {
+  font-size: 13.5px;
+  color: var(--sap-text-secondary);
+  max-width: 420px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.welcome-prompts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  max-width: 520px;
+  width: 100%;
+}
+
+.welcome-prompt {
+  padding: 14px 16px;
+  background: var(--sap-card);
+  border: 1px solid var(--sap-border);
+  border-radius: var(--sap-radius);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.welcome-prompt:hover {
+  border-color: var(--sap-blue);
+  box-shadow: var(--sap-shadow-sm);
+}
+
+.welcome-prompt .prompt-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sap-blue);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+}
+
+.welcome-prompt .prompt-text {
+  font-size: 12.5px;
+  color: var(--sap-text-secondary);
+  line-height: 1.4;
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D0D0D0; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #B0B0B0; }
+</style>
+</head>
+<body>
+
+<!-- Shell Bar -->
+<div class="shell-bar">
+  <div class="shell-logo">
+    <div class="shell-logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    </div>
+    <div>
+      <div class="shell-title">Glean SAP P2P</div>
+      <div class="shell-subtitle">MCP Server - Procure to Pay</div>
+    </div>
+  </div>
+  <div class="shell-spacer"></div>
+  <span class="shell-badge">FRE L2</span>
+  <div class="shell-status">
+    <div class="shell-status-dot"></div>
+    <span>MCP Connected</span>
+  </div>
+</div>
+
+<!-- Main Layout -->
+<div class="main-layout">
+  <!-- Side Panel -->
+  <div class="side-panel">
+    <div class="side-header">
+      <h3>MCP Tools</h3>
+    </div>
+    <div class="tool-list">
+      <div class="tool-card" onclick="sendQuickPrompt('Create a purchase requisition for 50 proximity sensors from Precision Components, delivery by May 15')">
+        <div class="tool-card-header">
+          <div class="tool-icon create">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+          <div class="tool-name">Create PR</div>
+        </div>
+        <div class="tool-desc">Create purchase requisitions with supplier validation and approval routing</div>
+      </div>
+
+      <div class="tool-card" onclick="sendQuickPrompt('What is the status of PO-45001?')">
+        <div class="tool-card-header">
+          <div class="tool-icon status">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+          </div>
+          <div class="tool-name">PO Status</div>
+        </div>
+        <div class="tool-desc">Track purchase orders, delivery fulfillment, and goods receipt status</div>
+      </div>
+
+      <div class="tool-card" onclick="sendQuickPrompt('Show me all invoices that need approval')">
+        <div class="tool-card-header">
+          <div class="tool-icon invoice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>
+          </div>
+          <div class="tool-name">Invoice Worklist</div>
+        </div>
+        <div class="tool-desc">Invoice approval queue with three-way match and variance detection</div>
+      </div>
+
+      <div class="tool-card" onclick="sendQuickPrompt('Assess supplier risk for SUP-005')">
+        <div class="tool-card-header">
+          <div class="tool-icon risk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          </div>
+          <div class="tool-name">Supplier Risk</div>
+        </div>
+        <div class="tool-desc">AI-generated risk narratives with KPI scoring and recommendations</div>
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-row">
+        <span class="stat-label">Suppliers</span>
+        <span class="stat-value" id="stat-suppliers">8</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Open POs</span>
+        <span class="stat-value green" id="stat-pos">5</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Pending Invoices</span>
+        <span class="stat-value orange" id="stat-invoices">5</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Blocked</span>
+        <span class="stat-value red" id="stat-blocked">3</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="chat-area">
+    <div class="chat-messages" id="chatMessages">
+      <div class="welcome-container" id="welcome">
+        <div class="welcome-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <h2>Procure-to-Pay Assistant</h2>
+        <p>Ask questions about purchase orders, invoices, suppliers, or create new procurement requests. Powered by MCP tools connected to SAP S/4HANA.</p>
+        <div class="welcome-prompts">
+          <button class="welcome-prompt" onclick="sendQuickPrompt('What is the status of PO-45001?')">
+            <div class="prompt-label">PO Status</div>
+            <div class="prompt-text">Check delivery status of PO-45001</div>
+          </button>
+          <button class="welcome-prompt" onclick="sendQuickPrompt('Show me all invoices that need approval')">
+            <div class="prompt-label">Invoice Worklist</div>
+            <div class="prompt-text">View invoices pending approval</div>
+          </button>
+          <button class="welcome-prompt" onclick="sendQuickPrompt('Assess supplier risk for SUP-005')">
+            <div class="prompt-label">Supplier Risk</div>
+            <div class="prompt-text">Risk assessment for Apex Industrial</div>
+          </button>
+          <button class="welcome-prompt" onclick="sendQuickPrompt('Show me all critical and high risk suppliers')">
+            <div class="prompt-label">Risk Overview</div>
+            <div class="prompt-text">All high-risk suppliers</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-bar">
+      <div class="input-wrapper">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Ask about purchase orders, invoices, or suppliers..." 
+               onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}">
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4z"/></svg>
+        </button>
+      </div>
+      <div class="quick-actions">
+        <button class="quick-btn" onclick="sendQuickPrompt('Show me blocked invoices')">Blocked invoices</button>
+        <button class="quick-btn" onclick="sendQuickPrompt('PO status for SUP-003')">POs from Shenzhen</button>
+        <button class="quick-btn" onclick="sendQuickPrompt('Create a PR for emergency conveyor belt motors')">Emergency PR</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = window.location.origin;
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+let isProcessing = false;
+
+// ─── Tool routing ───
+function detectTool(query) {
+  const q = query.toLowerCase();
+  if (q.includes('create') && (q.includes('pr') || q.includes('requisition') || q.includes('purchase req')))
+    return 'createPurchaseRequisition';
+  if (q.includes('po') || q.includes('purchase order') || q.includes('delivery status'))
+    return 'checkPOStatus';
+  if (q.includes('invoice') || q.includes('approval') || q.includes('worklist') || q.includes('blocked'))
+    return 'getInvoiceApprovalWorklist';
+  if (q.includes('risk') || q.includes('supplier') || q.includes('assess'))
+    return 'assessSupplierRisk';
+  return null;
+}
+
+function buildToolInput(tool, query) {
+  const q = query.toLowerCase();
+
+  switch (tool) {
+    case 'checkPOStatus': {
+      const poMatch = query.match(/PO[-\s]?(\d{5})/i);
+      if (poMatch) return { poNumber: 'PO-' + poMatch[1] };
+      const supMatch = query.match(/SUP[-\s]?(\d{3})/i);
+      if (supMatch) return { supplierID: 'SUP-' + supMatch[1] };
+      return { poNumber: 'PO-45001' };
+    }
+
+    case 'getInvoiceApprovalWorklist': {
+      const input = {};
+      if (q.includes('blocked')) input.statusFilter = 'Blocked';
+      else if (q.includes('verification')) input.statusFilter = 'InVerification';
+      if (q.includes('sandra')) input.approver = 'Sandra Williams';
+      else if (q.includes('james')) input.approver = 'James Rodriguez';
+      return input;
+    }
+
+    case 'assessSupplierRisk': {
+      const supMatch = query.match(/SUP[-\s]?(\d{3})/i);
+      if (supMatch) return { supplierID: 'SUP-' + supMatch[1] };
+      if (q.includes('critical')) return { riskTier: 'Critical' };
+      if (q.includes('high')) return { riskTier: 'High' };
+      if (q.includes('medium')) return { riskTier: 'Medium' };
+      return { supplierID: 'SUP-005' };
+    }
+
+    case 'createPurchaseRequisition': {
+      return {
+        description: query,
+        requestor: 'Demo User',
+        department: 'Manufacturing',
+        urgency: q.includes('emergency') || q.includes('urgent') ? 'Critical' : 'Medium',
+        costCenter: 'CC-4100',
+        items: [{
+          materialNumber: 'MAT-DEMO-001',
+          description: extractItemDescription(query),
+          quantity: extractQuantity(query),
+          unit: 'EA',
+          unitPrice: 185.00,
+          deliveryDate: '2026-05-15',
+          supplierID: 'SUP-001'
+        }]
+      };
+    }
+
+    default: return {};
+  }
+}
+
+function extractQuantity(q) {
+  const match = q.match(/(\d+)\s*(units?|pieces?|ea|pcs?|sensors?|motors?|nodes?)/i);
+  return match ? parseInt(match[1]) : 50;
+}
+
+function extractItemDescription(q) {
+  const words = q.replace(/create|a|pr|purchase|requisition|for|from|the/gi, '').trim();
+  return words.substring(0, 80) || 'Procurement item';
+}
+
+// ─── API call ───
+async function callTool(tool, input) {
+  const resp = await fetch(API_BASE + '/api/p2p/' + tool, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ input })
+  });
+  if (!resp.ok) throw new Error('API error: ' + resp.status);
+  return await resp.json();
+}
+
+// ─── Message flow ───
+async function sendMessage() {
+  const text = chatInput.value.trim();
+  if (!text || isProcessing) return;
+
+  isProcessing = true;
+  sendBtn.disabled = true;
+
+  // Hide welcome
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.remove();
+
+  // User message
+  addMessage('user', text);
+  chatInput.value = '';
+
+  // Detect tool
+  const tool = detectTool(text);
+  if (!tool) {
+    addMessage('system', 'I can help with purchase requisitions, PO status checks, invoice approvals, and supplier risk assessments. Try one of the quick actions below.');
+    isProcessing = false;
+    sendBtn.disabled = false;
+    return;
+  }
+
+  // Loading
+  const loadingEl = addLoading();
+
+  try {
+    const input = buildToolInput(tool, text);
+    const result = await callTool(tool, input);
+    loadingEl.remove();
+    renderToolResult(tool, result);
+  } catch (err) {
+    loadingEl.remove();
+    addMessage('system', 'Error calling tool: ' + err.message);
+  }
+
+  isProcessing = false;
+  sendBtn.disabled = false;
+  scrollToBottom();
+}
+
+function sendQuickPrompt(text) {
+  chatInput.value = text;
+  sendMessage();
+}
+
+// ─── DOM helpers ───
+function addMessage(type, text) {
+  const div = document.createElement('div');
+  div.className = 'message ' + type;
+  const label = type === 'user' ? 'You' : 'MCP Server';
+  div.innerHTML = '<div class="msg-label">' + label + '</div><div class="msg-bubble">' + text + '</div>';
+  chatMessages.appendChild(div);
+  scrollToBottom();
+  return div;
+}
+
+function addLoading() {
+  const div = document.createElement('div');
+  div.className = 'message system';
+  div.innerHTML = '<div class="msg-label">MCP Server</div><div class="msg-bubble"><div class="loading-dots"><span></span><span></span><span></span></div></div>';
+  chatMessages.appendChild(div);
+  scrollToBottom();
+  return div;
+}
+
+function scrollToBottom() {
+  requestAnimationFrame(() => {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  });
+}
+
+// ─── Result renderers ───
+function renderToolResult(tool, data) {
+  switch (tool) {
+    case 'checkPOStatus': renderPOStatus(data); break;
+    case 'getInvoiceApprovalWorklist': renderInvoiceWorklist(data); break;
+    case 'assessSupplierRisk': renderSupplierRisk(data); break;
+    case 'createPurchaseRequisition': renderPRCreated(data); break;
+  }
+}
+
+function renderPOStatus(data) {
+  const pos = data.value || [data];
+  pos.forEach(po => {
+    const statusBadge = po.status === 'Delivered' ? 'badge-green'
+      : po.status === 'PartialDelivery' ? 'badge-orange'
+      : po.status === 'Sent' || po.status === 'Acknowledged' ? 'badge-blue'
+      : 'badge-purple';
+
+    let itemRows = '';
+    (po.items || []).forEach(item => {
+      const pct = parseInt(item.fulfillment) || 0;
+      const barColor = pct >= 80 ? 'green' : pct >= 40 ? 'orange' : 'red';
+      itemRows += '<tr>'
+        + '<td class="mono">' + item.lineItem + '</td>'
+        + '<td>' + item.description + '</td>'
+        + '<td class="mono">' + item.orderedQty + '</td>'
+        + '<td class="mono">' + item.deliveredQty + '</td>'
+        + '<td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar"><div class="progress-fill ' + barColor + '" style="width:' + pct + '%"></div></div><span class="mono">' + item.fulfillment + '</span></div></td>'
+        + '</tr>';
+    });
+
+    const html = '<div class="result-card">'
+      + '<div class="result-header">'
+      + '<div class="result-header-icon" style="background:var(--sap-blue-light);color:var(--sap-blue)">&#128230;</div>'
+      + '<h4>' + po.poNumber + '</h4>'
+      + '<span class="result-badge ' + statusBadge + '">' + po.status + '</span>'
+      + '</div>'
+      + '<div class="result-body">'
+      + '<div class="result-grid">'
+      + '<div class="result-field"><label>Supplier</label><span>' + po.supplier + '</span></div>'
+      + '<div class="result-field"><label>Total Amount</label><span class="mono">$' + Number(po.totalAmount).toLocaleString() + '</span></div>'
+      + '<div class="result-field"><label>Delivery Date</label><span>' + po.deliveryDate + '</span></div>'
+      + '<div class="result-field"><label>GRN Status</label><span>' + po.grnStatus + '</span></div>'
+      + '</div>'
+      + '<table class="result-table"><thead><tr><th>#</th><th>Description</th><th>Ordered</th><th>Delivered</th><th>Fulfillment</th></tr></thead><tbody>' + itemRows + '</tbody></table>'
+      + (po.deliveryHealth ? '<div class="recommendation ' + (po.deliveryHealth.includes('No issues') ? 'approve' : 'review') + '"><strong>Delivery Health</strong>' + po.deliveryHealth + '</div>' : '')
+      + '</div></div>';
+
+    const div = document.createElement('div');
+    div.className = 'message system';
+    div.innerHTML = '<div class="msg-label">MCP Server &middot; checkPOStatus</div>' + html;
+    chatMessages.appendChild(div);
+  });
+  scrollToBottom();
+}
+
+function renderInvoiceWorklist(data) {
+  // Summary card
+  const summaryHtml = '<div class="result-card">'
+    + '<div class="result-header">'
+    + '<div class="result-header-icon" style="background:var(--sap-orange-light);color:var(--sap-orange)">&#128196;</div>'
+    + '<h4>Invoice Approval Worklist</h4>'
+    + '<span class="result-badge badge-orange">' + data.totalItems + ' items</span>'
+    + '</div>'
+    + '<div class="result-body"><div class="result-grid">'
+    + '<div class="result-field"><label>Total Value</label><span class="mono">$' + Number(data.totalValue).toLocaleString() + '</span></div>'
+    + '<div class="result-field"><label>Blocked</label><span class="mono" style="color:var(--sap-red)">' + data.blockedCount + '</span></div>'
+    + '</div></div></div>';
+
+  const div = document.createElement('div');
+  div.className = 'message system';
+  div.innerHTML = '<div class="msg-label">MCP Server &middot; getInvoiceApprovalWorklist</div>' + summaryHtml;
+  chatMessages.appendChild(div);
+
+  // Individual invoice cards
+  (data.items || []).forEach(inv => {
+    const matchBadge = inv.matchStatus === 'Matched' ? 'badge-green'
+      : inv.matchStatus === 'Unmatched' ? 'badge-red'
+      : 'badge-orange';
+
+    const recType = inv.recommendation.startsWith('APPROVE') ? 'approve'
+      : inv.recommendation.startsWith('BLOCK') || inv.recommendation.startsWith('ESCALATE') ? 'block'
+      : inv.recommendation.startsWith('HOLD') ? 'hold' : 'review';
+
+    const recLabel = inv.recommendation.split(':')[0];
+    const recText = inv.recommendation.substring(inv.recommendation.indexOf(':') + 1).trim();
+
+    const html = '<div class="result-card">'
+      + '<div class="result-header">'
+      + '<h4>' + inv.invoiceNumber + ' &mdash; ' + inv.supplierName + '</h4>'
+      + (inv.paymentBlock ? '<span class="result-badge badge-red">Blocked</span>' : '<span class="result-badge ' + matchBadge + '">' + inv.matchStatus + '</span>')
+      + '</div>'
+      + '<div class="result-body"><div class="result-grid">'
+      + '<div class="result-field"><label>PO Reference</label><span class="mono">' + inv.poReference + '</span></div>'
+      + '<div class="result-field"><label>Amount</label><span class="mono">$' + Number(inv.totalAmount).toLocaleString() + '</span></div>'
+      + '<div class="result-field"><label>Due Date</label><span>' + inv.dueDate + '</span></div>'
+      + '<div class="result-field"><label>Variance</label><span class="mono">' + (inv.varianceAmount > 0 ? '$' + Number(inv.varianceAmount).toLocaleString() : 'None') + '</span></div>'
+      + '</div>'
+      + (inv.varianceReason ? '<div style="font-size:12px;color:var(--sap-text-secondary);margin-bottom:8px">' + inv.varianceReason + '</div>' : '')
+      + '<div class="recommendation ' + recType + '"><strong>' + recLabel + '</strong>' + recText + '</div>'
+      + '</div></div>';
+
+    const d = document.createElement('div');
+    d.className = 'message system';
+    d.innerHTML = html;
+    chatMessages.appendChild(d);
+  });
+  scrollToBottom();
+}
+
+function renderSupplierRisk(data) {
+  const suppliers = data.value || [data];
+  suppliers.forEach(s => {
+    const tierBadge = s.riskTier === 'Critical' ? 'badge-red'
+      : s.riskTier === 'High' ? 'badge-orange'
+      : s.riskTier === 'Medium' ? 'badge-blue'
+      : 'badge-green';
+
+    const otdColor = s.onTimeDelivery >= 85 ? 'green' : s.onTimeDelivery >= 70 ? 'orange' : 'red';
+    const qualColor = s.qualityScore >= 85 ? 'green' : s.qualityScore >= 70 ? 'orange' : 'red';
+
+    let recsHtml = '';
+    if (s.recommendations && s.recommendations.length) {
+      recsHtml = '<div class="risk-recommendations">';
+      s.recommendations.forEach((r, i) => {
+        recsHtml += '<div class="risk-rec-item"><div class="risk-rec-num">' + (i + 1) + '</div><div>' + r + '</div></div>';
+      });
+      recsHtml += '</div>';
+    }
+
+    const narrativeText = (s.riskNarrative || '').replace(/\*\*/g, '');
+
+    const html = '<div class="result-card">'
+      + '<div class="result-header">'
+      + '<div class="result-header-icon" style="background:var(--sap-red-light);color:var(--sap-red)">&#9888;</div>'
+      + '<h4>' + s.supplierName + ' (' + s.supplierID + ')</h4>'
+      + '<span class="result-badge ' + tierBadge + '">' + s.riskTier + ' Risk</span>'
+      + '</div>'
+      + '<div class="result-body"><div class="result-grid">'
+      + '<div class="result-field"><label>On-Time Delivery</label><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:80px"><div class="progress-fill ' + otdColor + '" style="width:' + s.onTimeDelivery + '%"></div></div><span class="mono">' + s.onTimeDelivery + '%</span></div></div>'
+      + '<div class="result-field"><label>Quality Score</label><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:80px"><div class="progress-fill ' + qualColor + '" style="width:' + s.qualityScore + '%"></div></div><span class="mono">' + s.qualityScore + '/100</span></div></div>'
+      + '<div class="result-field"><label>Compliance</label><span style="color:' + (s.complianceFlag ? 'var(--sap-green)' : 'var(--sap-red)') + ';font-weight:500">' + (s.complianceFlag ? '&#10003; Passed' : '&#10007; Failed') + '</span></div>'
+      + '<div class="result-field"><label>Annual Spend</label><span class="mono">$' + (s.annualSpend / 1000000).toFixed(1) + 'M</span></div>'
+      + '<div class="result-field"><label>Open POs</label><span class="mono">' + s.openPOCount + '</span></div>'
+      + '<div class="result-field"><label>Blocked Invoices</label><span class="mono" style="color:' + (s.blockedInvoices > 0 ? 'var(--sap-red)' : 'inherit') + '">' + s.blockedInvoices + '</span></div>'
+      + '</div>'
+      + (narrativeText ? '<div class="risk-narrative">' + narrativeText + '</div>' : '')
+      + recsHtml
+      + '</div></div>';
+
+    const div = document.createElement('div');
+    div.className = 'message system';
+    div.innerHTML = '<div class="msg-label">MCP Server &middot; assessSupplierRisk</div>' + html;
+    chatMessages.appendChild(div);
+  });
+  scrollToBottom();
+}
+
+function renderPRCreated(data) {
+  const statusBadge = data.status === 'Approved' ? 'badge-green' : 'badge-blue';
+
+  const html = '<div class="result-card">'
+    + '<div class="result-header">'
+    + '<div class="result-header-icon" style="background:var(--sap-green-light);color:var(--sap-green)">&#10003;</div>'
+    + '<h4>' + data.prNumber + '</h4>'
+    + '<span class="result-badge ' + statusBadge + '">' + data.status + '</span>'
+    + '</div>'
+    + '<div class="result-body">'
+    + '<div class="result-grid">'
+    + '<div class="result-field"><label>Total Amount</label><span class="mono">$' + Number(data.totalAmount).toLocaleString() + '</span></div>'
+    + '</div>'
+    + '<div class="recommendation approve"><strong>Created</strong>' + data.message + '</div>'
+    + '</div></div>';
+
+  const div = document.createElement('div');
+  div.className = 'message system';
+  div.innerHTML = '<div class="msg-label">MCP Server &middot; createPurchaseRequisition</div>' + html;
+  chatMessages.appendChild(div);
+  scrollToBottom();
+}
+</script>
+</body>
+</html>

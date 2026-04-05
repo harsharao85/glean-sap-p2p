@@ -1,0 +1,157 @@
+[
+  {
+    "poNumber": "PO-45001",
+    "prReference": "PR-10001",
+    "supplier_supplierID": "SUP-001",
+    "createdAt": "2026-03-17T10:00:00Z",
+    "status": "PartialDelivery",
+    "totalAmount": 84500.00,
+    "currency": "USD",
+    "deliveryDate": "2026-04-15",
+    "paymentTerms": "Net 30",
+    "buyer": "Rachel Kim",
+    "grnStatus": "Partial",
+    "items": [
+      {
+        "lineItem": 1,
+        "materialNumber": "MAT-SEN-2200",
+        "description": "Industrial proximity sensor Type-B",
+        "orderedQty": 250,
+        "deliveredQty": 150,
+        "unit": "EA",
+        "unitPrice": 185.00,
+        "totalPrice": 46250.00
+      },
+      {
+        "lineItem": 2,
+        "materialNumber": "MAT-SEN-2205",
+        "description": "Temperature sensor probe assembly",
+        "orderedQty": 150,
+        "deliveredQty": 0,
+        "unit": "EA",
+        "unitPrice": 255.00,
+        "totalPrice": 38250.00
+      }
+    ]
+  },
+  {
+    "poNumber": "PO-45002",
+    "prReference": "PR-10004",
+    "supplier_supplierID": "SUP-007",
+    "createdAt": "2026-03-22T09:30:00Z",
+    "status": "Sent",
+    "totalAmount": 156800.00,
+    "currency": "USD",
+    "deliveryDate": "2026-04-30",
+    "paymentTerms": "Net 30",
+    "buyer": "Rachel Kim",
+    "grnStatus": "Pending",
+    "items": [
+      {
+        "lineItem": 1,
+        "materialNumber": "MAT-PKG-3300",
+        "description": "Corrugated shipping carton Type-A (pallet)",
+        "orderedQty": 400,
+        "deliveredQty": 0,
+        "unit": "PAL",
+        "unitPrice": 245.00,
+        "totalPrice": 98000.00
+      },
+      {
+        "lineItem": 2,
+        "materialNumber": "MAT-PKG-3310",
+        "description": "Protective foam insert custom-cut",
+        "orderedQty": 8000,
+        "deliveredQty": 0,
+        "unit": "EA",
+        "unitPrice": 7.35,
+        "totalPrice": 58800.00
+      }
+    ]
+  },
+  {
+    "poNumber": "PO-44985",
+    "prReference": "",
+    "supplier_supplierID": "SUP-003",
+    "createdAt": "2026-02-10T14:00:00Z",
+    "status": "Delivered",
+    "totalAmount": 198000.00,
+    "currency": "USD",
+    "deliveryDate": "2026-03-20",
+    "paymentTerms": "Net 60",
+    "buyer": "Michael Torres",
+    "grnStatus": "Complete",
+    "items": [
+      {
+        "lineItem": 1,
+        "materialNumber": "MAT-SEM-7700",
+        "description": "Custom FPGA module AX-200",
+        "orderedQty": 200,
+        "deliveredQty": 200,
+        "unit": "EA",
+        "unitPrice": 650.00,
+        "totalPrice": 130000.00
+      },
+      {
+        "lineItem": 2,
+        "materialNumber": "MAT-CAP-1200",
+        "description": "Ceramic capacitor array 100uF",
+        "orderedQty": 5000,
+        "deliveredQty": 5000,
+        "unit": "EA",
+        "unitPrice": 13.60,
+        "totalPrice": 68000.00
+      }
+    ]
+  },
+  {
+    "poNumber": "PO-44990",
+    "prReference": "",
+    "supplier_supplierID": "SUP-005",
+    "createdAt": "2026-02-28T11:15:00Z",
+    "status": "Acknowledged",
+    "totalAmount": 42000.00,
+    "currency": "USD",
+    "deliveryDate": "2026-04-10",
+    "paymentTerms": "Net 15",
+    "buyer": "Michael Torres",
+    "grnStatus": "Pending",
+    "items": [
+      {
+        "lineItem": 1,
+        "materialNumber": "MAT-MOT-1050",
+        "description": "AC induction motor 7.5kW IP55",
+        "orderedQty": 6,
+        "deliveredQty": 0,
+        "unit": "EA",
+        "unitPrice": 7000.00,
+        "totalPrice": 42000.00
+      }
+    ]
+  },
+  {
+    "poNumber": "PO-44978",
+    "prReference": "",
+    "supplier_supplierID": "SUP-008",
+    "createdAt": "2026-01-20T08:00:00Z",
+    "status": "Invoiced",
+    "totalAmount": 89500.00,
+    "currency": "USD",
+    "deliveryDate": "2026-03-01",
+    "paymentTerms": "Net 30",
+    "buyer": "Rachel Kim",
+    "grnStatus": "Complete",
+    "items": [
+      {
+        "lineItem": 1,
+        "materialNumber": "MAT-TEX-5500",
+        "description": "Industrial textile grade-A roll",
+        "orderedQty": 500,
+        "deliveredQty": 500,
+        "unit": "ROL",
+        "unitPrice": 179.00,
+        "totalPrice": 89500.00
+      }
+    ]
+  }
+]

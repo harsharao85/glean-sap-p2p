@@ -1,0 +1,6 @@
+node_modules/
+default-env.json
+*.db
+_out/
+gen/
+.git/

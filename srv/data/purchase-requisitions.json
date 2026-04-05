@@ -1,0 +1,165 @@
+[
+  {
+    "prNumber": "PR-10001",
+    "description": "Q2 production line sensor replacements",
+    "requestor": "Maria Chen",
+    "department": "Manufacturing",
+    "createdAt": "2026-03-15T09:30:00Z",
+    "status": "Approved",
+    "totalAmount": 84500.00,
+    "currency": "USD",
+    "urgency": "High",
+    "costCenter": "CC-4100",
+    "approver": "James Rodriguez",
+    "items": [
+      {
+        "lineItem": 1,
+        "materialNumber": "MAT-SEN-2200",
+        "description": "Industrial proximity sensor Type-B",
+        "quantity": 250,
+        "unit": "EA",
+        "unitPrice": 185.00,
+        "totalPrice": 46250.00,
+        "deliveryDate": "2026-04-15",
+        "supplier_supplierID": "SUP-001"
+      },
+      {
+        "lineItem": 2,
+        "materialNumber": "MAT-SEN-2205",
+        "description": "Temperature sensor probe assembly",
+        "quantity": 150,
+        "unit": "EA",
+        "unitPrice": 255.00,
+        "totalPrice": 38250.00,
+        "deliveryDate": "2026-04-15",
+        "supplier_supplierID": "SUP-001"
+      }
+    ]
+  },
+  {
+    "prNumber": "PR-10002",
+    "description": "IT infrastructure refresh - edge computing nodes",
+    "requestor": "David Park",
+    "department": "IT Operations",
+    "createdAt": "2026-03-18T14:15:00Z",
+    "status": "Submitted",
+    "totalAmount": 312000.00,
+    "currency": "USD",
+    "urgency": "Medium",
+    "costCenter": "CC-2200",
+    "approver": "Sandra Williams",
+    "items": [
+      {
+        "lineItem": 1,
+        "materialNumber": "MAT-SRV-4400",
+        "description": "Edge compute node X-Series 4U",
+        "quantity": 24,
+        "unit": "EA",
+        "unitPrice": 13000.00,
+        "totalPrice": 312000.00,
+        "deliveryDate": "2026-05-01",
+        "supplier_supplierID": "SUP-002"
+      }
+    ]
+  },
+  {
+    "prNumber": "PR-10003",
+    "description": "Emergency replacement - conveyor belt motors",
+    "requestor": "Tom Fischer",
+    "department": "Plant Maintenance",
+    "createdAt": "2026-03-28T07:45:00Z",
+    "status": "Draft",
+    "totalAmount": 67200.00,
+    "currency": "USD",
+    "urgency": "Critical",
+    "costCenter": "CC-4300",
+    "approver": "James Rodriguez",
+    "items": [
+      {
+        "lineItem": 1,
+        "materialNumber": "MAT-MOT-1100",
+        "description": "AC induction motor 15kW IP55",
+        "quantity": 8,
+        "unit": "EA",
+        "unitPrice": 8400.00,
+        "totalPrice": 67200.00,
+        "deliveryDate": "2026-04-05",
+        "supplier_supplierID": "SUP-005"
+      }
+    ]
+  },
+  {
+    "prNumber": "PR-10004",
+    "description": "Annual packaging materials procurement",
+    "requestor": "Lisa Dupont",
+    "department": "Logistics",
+    "createdAt": "2026-03-20T11:00:00Z",
+    "status": "Approved",
+    "totalAmount": 156800.00,
+    "currency": "USD",
+    "urgency": "Low",
+    "costCenter": "CC-5100",
+    "approver": "Sandra Williams",
+    "items": [
+      {
+        "lineItem": 1,
+        "materialNumber": "MAT-PKG-3300",
+        "description": "Corrugated shipping carton Type-A (pallet)",
+        "quantity": 400,
+        "unit": "PAL",
+        "unitPrice": 245.00,
+        "totalPrice": 98000.00,
+        "deliveryDate": "2026-04-30",
+        "supplier_supplierID": "SUP-007"
+      },
+      {
+        "lineItem": 2,
+        "materialNumber": "MAT-PKG-3310",
+        "description": "Protective foam insert custom-cut",
+        "quantity": 8000,
+        "unit": "EA",
+        "unitPrice": 7.35,
+        "totalPrice": 58800.00,
+        "deliveryDate": "2026-04-30",
+        "supplier_supplierID": "SUP-007"
+      }
+    ]
+  },
+  {
+    "prNumber": "PR-10005",
+    "description": "Semiconductor components for R&D prototype batch",
+    "requestor": "Anil Sharma",
+    "department": "R&D",
+    "createdAt": "2026-03-25T16:30:00Z",
+    "status": "Submitted",
+    "totalAmount": 445000.00,
+    "currency": "USD",
+    "urgency": "High",
+    "costCenter": "CC-1500",
+    "approver": "Dr. Karen Mitchell",
+    "items": [
+      {
+        "lineItem": 1,
+        "materialNumber": "MAT-SEM-7700",
+        "description": "Custom FPGA module AX-200",
+        "quantity": 500,
+        "unit": "EA",
+        "unitPrice": 650.00,
+        "totalPrice": 325000.00,
+        "deliveryDate": "2026-05-15",
+        "supplier_supplierID": "SUP-003"
+      },
+      {
+        "lineItem": 2,
+        "materialNumber": "MAT-SEM-7710",
+        "description": "Power management IC PM-450",
+        "quantity": 2000,
+        "unit": "EA",
+        "unitPrice": 60.00,
+        "totalPrice": 120000.00,
+        "deliveryDate": "2026-05-15",
+        "supplier_supplierID": "SUP-003"
+      }
+    ]
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "name": "glean-sap-p2p",
+  "version": "1.0.0",
+  "description": "SAP BTP MCP Server - Procure-to-Pay actions for Glean AI agent orchestration",
+  "repository": "https://github.com/harsharao85/glean-sap-p2p",
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "@sap/cds": "^8",
+    "express": "^4",
+    "@anthropic-ai/sdk": "^0.39.0"
+  },
+  "devDependencies": {
+    "@sap/cds-dk": "^8"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "build": "cds build --production"
+  },
+  "cds": {
+    "build": {
+      "target": "."
+    }
+  }
+}
